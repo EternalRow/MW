@@ -3,46 +3,100 @@
 
 ## Dokumentacja API; oczekiwane odpowiedzi
 
-### Healthcheck:
-curl.exe -X GET http://localhost:8080/api/health
-> {"status":"ok"}
+### Dodanie aktywnej sesji
+POST /sesja  
+wymagane: username: str, password: str  
+polecenie w bash: curl -X POST -H "Content-Type: application/x-www-form-urlencoded"  -d "username=str&password=str" http://localhost:8000/sesja  
+polecenie w powershell: -
+możliwe odpowiedzi:  
+| interpretacja | Kod odpowiedzi | url |
+| --- | --- | --- |
+| udane logowanie (admin)| 303 Redirection | http://localhost:8080/admin.html |
+| udane logowanie (klient)| 303 Redirection | http://localhost:8080/klient.html |
+| nieudane logowanie | 303 Redirection | http://localhost:8080?error=1 |
+
+### Potwierdzenie aktywnej sesji
+GET /sesja  
+wymagane: session_id: str (cookie)  
+polecenie w bash: curl -X GET -b "session_id=value" http://localhost:8000/sesja  
+polecenie w powershell: url -X 'GET' 'http://localhost:8080/api/sesja' -H 'accept: */*' -H 'Cookie: session_id={str}'  
+możliwe odpowiedzi:  
+| interpretacja | Kod odpowiedzi | wartość |
+| --- | --- | --- |
+| nieprawidłowe dane | 404 Brak zasobu | false |
+| prawidłowe dane | 200 OK | true (sesja znajduje się w bazie) |
+
+### Usunięcie sesji z tabeli
+DELETE /sesja  
+wymagane: session_id: str (cookie)  
+polecenie w bash: curl -X DELETE -b "session_id=value" http://localhost:8000/sesja  
+polecenie w powershell: curl -X 'DELETE' 'http://localhost:8080/api/sesja' -H 'accept: */*' -H 'Cookie: session_id={str}'  
+możliwe odpowiedzi:  
+| interpretacja | Kod odpowiedzi | dodatkowe informacje |
+| --- | --- | --- |
+| nieprawidłowe dane | 404 Brak zasobu |false (session id = None albo brak sesji w bazie) |
+| prawidłowe dane | 200 OK | true (sesja została usunięta) |
 
 ### Dane konkretnego klienta
-Dla przykładowej sesji z ciasteczkiem o ID = 10:
-
-curl -X 'GET' 'http://localhost:8080/api/klient' -H 'accept: */*' -H 'Cookie: session_id=10'
-> np. {"imie":"Jan ","nazwisko":"Kowalski","balans":0.00}
+GET /klient  
+wymagane: session_id: str (cookie)  
+polecenie w bash: curl -X GET -b "session_id=value" http://localhost:8000/klient
+polecenie w powershell: url -X 'GET' 'http://localhost:8080/api/klient' -H 'accept: */*' -H 'Cookie: session_id={str}'  
+możliwe odpowiedzi:  
+| interpretacja | Kod odpowiedzi | dodatkowe informacje |
+| --- | --- | --- |
+| nieprawidłowe dane | 404 Brak zasobu | {"error":"Brak danych"} brak klienta o daej sesji |
+| inny błąd | 500 Błąd serwera | {"error": str} inne błędy niż brak danych |
+| prawidłowe dane | 200 OK | {"imie": imie,"nazwisko": string,"balans": float} sesja znajduje się w bazie |
 
 ### Dane dot. wszystkich logowań
+GET /admin
+wymagane: session_id: str (cookie)  
+polecenie w bash: curl -X GET -b "session_id=value" http://localhost:8000/admin
+polecenie w powershell: curl.exe -X 'GET' 'http://localhost:8080/api/admin' -H 'accept: */*'  
+możliwe odpowiedzi:  
+| interpretacja | Kod odpowiedzi | dodatkowe informacje |
+| --- | --- | --- |
+| nieprawidłowe dane | 404 Brak zasobu | {"error":"Brak danych"} brak klienta o daej sesji |
+| inny błąd | 500 Błąd serwera | {"error": str} inne błędy niż brak danych |
+| prawidłowe dane | 200 OK | [{"id": int, "email_input": str, "pass_input": str, "log_in": bool, "log_time": str, "ip": str, "type": str}]|
 
-curl.exe -X 'GET' 'http://localhost:8080/api/admin' -H 'accept: */*'
+### Healthcheck
+GET /health  
+wymagane: -  
+polecenie w bash: curl -X GET http://localhost:8000/health   
+polecenie w powershell: curl.exe -X 'GET' http://localhost:8000/health -H 'accept: */*'  
+możliwe odpowiedzi:  
+| interpretacja | Kod odpowiedzi | dodatkowe informacje |
+| --- | --- | --- |
+| system odpowiada |  | brak sesji w bazie |
+
 
 ### Usunięcie logowania z tabeli
-Dla przykładowego logowania o ID=1
+DELETE /admin/{int}  
+wymagane: -  
+polecenie w bash: curl -X DELETE http://localhost:8000/admin/{int}  
+polecenie w powershell: curl.exe -X 'DELETE' 'http://localhost:8080/api/admin/{int}' -H 'accept: */*'  
+możliwe odpowiedzi:  
+| interpretacja | Kod odpowiedzi | dodatkowe informacje |
+| --- | --- | --- |
+| nieprawidłowe dane | 500 Błąd serwera |{"deleted":false} Brak rekordu w bazie lub inny błąd |
+| prawidłowe dane | 200 OK | {"deleted":true} logowanie zostało usunięte |
 
-curl.exe -X 'DELETE' 'http://localhost:8080/api/admin/1' -H 'accept: */*'
-> {"deleted":true}
 
-lub w przypadku nieistniejącego ID:
-> {"deleted":false}
+
 
 ### Zmiana typu zagrożenia dla zapisanego logowania
-Dla przykładowego logowania o ID=1
+DELETE /admin/{int}  
+wymagane: -  
+polecenie w bash: curl -X POST http://localhost:8000/admin/{int}  
+polecenie w powershell: curl.exe -X 'POST' 'http://localhost:8080/api/admin/{int}' -H 'accept: */*'  
+możliwe odpowiedzi:
+| interpretacja | Kod odpowiedzi | dodatkowe informacje |
+| --- | --- | --- |
+| nieprawidłowe dane | 500 Błąd serwera |{"modified":false} Brak rekordu w bazie lub inny błąd |
+| prawidłowe dane | 200 OK | {"modified":false} logowanie zostało zmodyfikowane |
 
-curl.exe -X 'POST' 'http://localhost:8080/api/admin/1' -H 'accept: */*'
-> {"modified":true}
-
-lub w przypadku nieistniejącego ID:
-> {"modified":false}
-
-### Usunięcie sesji
-Dla przykładowej sesji z ciasteczkiem o ID = 10:
-
-curl.exe -X 'DELETE' 'http://localhost:8080/api/sesja' -H 'accept: */*' -H 'Cookie: session_id=10'
-
-> True
-
-lub False w przypadku np. błędnego ID sesji
 
 ---
 ## Legenda wartości type

@@ -40,7 +40,10 @@ def logout(session_id: str = Cookie(None)):
 
 @app.delete('/sesja')
 def logout_delete(session_id: str = Cookie(None)):
-    return usun_sesje(session_id)
+    if usun_sesje(session_id):
+        return JSONResponse(content=True, status_code=200)
+    else:
+        return JSONResponse(content=False, status_code=404)
 
 @app.get("/klient")
 def klient_session(session_id: str = Cookie(None)):
