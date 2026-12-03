@@ -1,12 +1,24 @@
 # MW -  Wykrywanie podejrzanych logowań, aplikacja wielokontenerowa
 
+# Jak uruchomić
+
+(kopiowanie .env)
+
+docker compose up
+
+# Struktura projektu
+
+3 kontenery:
+- frontend -> port publiczny 8080
+- backend -> komunikacja z frontendem
+- database -> komunikacja z bazą
 
 ## Dokumentacja API; oczekiwane odpowiedzi
 
 ### Dodanie aktywnej sesji
 POST /sesja  
 wymagane: username: str, password: str  
-polecenie w bash: curl -X POST -H "Content-Type: application/x-www-form-urlencoded"  -d "username=str&password=str" http://localhost:8000/sesja  
+polecenie w bash: curl -X POST -H "Content-Type: application/x-www-form-urlencoded"  -d "username=str&password=str" http://localhost:8080/api/sesja  
 polecenie w powershell: -
 możliwe odpowiedzi:  
 | interpretacja | Kod odpowiedzi | url |
@@ -18,8 +30,8 @@ możliwe odpowiedzi:
 ### Potwierdzenie aktywnej sesji
 GET /sesja  
 wymagane: session_id: str (cookie)  
-polecenie w bash: curl -X GET -b "session_id=value" http://localhost:8000/sesja  
-polecenie w powershell: url -X 'GET' 'http://localhost:8080/api/sesja' -H 'accept: */*' -H 'Cookie: session_id={str}'  
+polecenie w bash: curl -X GET -b "session_id=value" http://localhost:8080/api/sesja 
+polecenie w powershell: curl.exe -X 'GET' 'http://localhost:8080/api/sesja' -H 'accept: */*' -H 'Cookie: session_id={str}'  
 możliwe odpowiedzi:  
 | interpretacja | Kod odpowiedzi | wartość |
 | --- | --- | --- |
@@ -29,8 +41,8 @@ możliwe odpowiedzi:
 ### Usunięcie sesji z tabeli
 DELETE /sesja  
 wymagane: session_id: str (cookie)  
-polecenie w bash: curl -X DELETE -b "session_id=value" http://localhost:8000/sesja  
-polecenie w powershell: curl -X 'DELETE' 'http://localhost:8080/api/sesja' -H 'accept: */*' -H 'Cookie: session_id={str}'  
+polecenie w bash: curl -X DELETE -b "session_id=value" http://localhost:8080/api/sesja
+polecenie w powershell: curl.exe -X 'DELETE' 'http://localhost:8080/api/sesja' -H 'accept: */*' -H 'Cookie: session_id={str}'  
 możliwe odpowiedzi:  
 | interpretacja | Kod odpowiedzi | dodatkowe informacje |
 | --- | --- | --- |
@@ -40,8 +52,8 @@ możliwe odpowiedzi:
 ### Dane konkretnego klienta
 GET /klient  
 wymagane: session_id: str (cookie)  
-polecenie w bash: curl -X GET -b "session_id=value" http://localhost:8000/klient
-polecenie w powershell: url -X 'GET' 'http://localhost:8080/api/klient' -H 'accept: */*' -H 'Cookie: session_id={str}'  
+polecenie w bash: curl -X GET -b "session_id=value" http://localhost:8080/api/klient  
+polecenie w powershell: curl.exe -X 'GET' 'http://localhost:8080/api/klient' -H 'accept: */*' -H 'Cookie: session_id={str}'  
 możliwe odpowiedzi:  
 | interpretacja | Kod odpowiedzi | dodatkowe informacje |
 | --- | --- | --- |
@@ -52,7 +64,7 @@ możliwe odpowiedzi:
 ### Dane dot. wszystkich logowań
 GET /admin
 wymagane: session_id: str (cookie)  
-polecenie w bash: curl -X GET -b "session_id=value" http://localhost:8000/admin
+polecenie w bash: curl -X GET -b "session_id=value" http://localhost:8080/api/admin
 polecenie w powershell: curl.exe -X 'GET' 'http://localhost:8080/api/admin' -H 'accept: */*'  
 możliwe odpowiedzi:  
 | interpretacja | Kod odpowiedzi | dodatkowe informacje |
@@ -64,8 +76,8 @@ możliwe odpowiedzi:
 ### Healthcheck
 GET /health  
 wymagane: -  
-polecenie w bash: curl -X GET http://localhost:8000/health   
-polecenie w powershell: curl.exe -X 'GET' http://localhost:8000/health -H 'accept: */*'  
+polecenie w bash: curl -X GET http://localhost:8080/api/health   
+polecenie w powershell: curl.exe -X 'GET' http://localhost:8080/api/health -H 'accept: */*'  
 możliwe odpowiedzi:  
 | interpretacja | Kod odpowiedzi | dodatkowe informacje |
 | --- | --- | --- |
@@ -75,7 +87,7 @@ możliwe odpowiedzi:
 ### Usunięcie logowania z tabeli
 DELETE /admin/{int}  
 wymagane: -  
-polecenie w bash: curl -X DELETE http://localhost:8000/admin/{int}  
+polecenie w bash: curl -X DELETE http://localhost:8080/api/admin/{int}  
 polecenie w powershell: curl.exe -X 'DELETE' 'http://localhost:8080/api/admin/{int}' -H 'accept: */*'  
 możliwe odpowiedzi:  
 | interpretacja | Kod odpowiedzi | dodatkowe informacje |
@@ -89,7 +101,7 @@ możliwe odpowiedzi:
 ### Zmiana typu zagrożenia dla zapisanego logowania
 DELETE /admin/{int}  
 wymagane: -  
-polecenie w bash: curl -X POST http://localhost:8000/admin/{int}  
+polecenie w bash: curl -X POST http://localhost:8080/api/admin/{int}  
 polecenie w powershell: curl.exe -X 'POST' 'http://localhost:8080/api/admin/{int}' -H 'accept: */*'  
 możliwe odpowiedzi:
 | interpretacja | Kod odpowiedzi | dodatkowe informacje |
@@ -97,6 +109,9 @@ możliwe odpowiedzi:
 | nieprawidłowe dane | 500 Błąd serwera |{"modified":false} Brak rekordu w bazie lub inny błąd |
 | prawidłowe dane | 200 OK | {"modified":false} logowanie zostało zmodyfikowane |
 
+## Uruchomienie testów
+
+*todo
 
 ---
 ## Legenda wartości type
