@@ -2,16 +2,27 @@
 
 # Jak uruchomić
 
-(kopiowanie .env)
+Najpierw należy skopiować plik .env.example do pliku .env i zmienić hasła dla bazy oraz grafany na różne, wybrane przez siebie hasła.
 
-docker compose up
+Uruchomienie podstawowe:
+docker compose up -d
+
+Uruchomienie razem z Prometheusem i Grafaną:
+docker compose --profile monitoring up -d
 
 # Struktura projektu
 
-3 kontenery:
+3 kontenery główne:
 - frontend -> port publiczny 8080
 - backend -> komunikacja z frontendem
 - database -> komunikacja z bazą
+
+Dodatkowo kontenery z profilu monitoring:
+- prometheus -> port publiczny 9090
+- grafana -> port publiczny 3000
+- cadvisor -> komunikacja przez sieć wewnętrzną ///to chyba bedzie do usuniecia po dodaniu /metrics
+
+W projekcie istnieje też sieć wewnętrzna o nazwie app-network.
 
 ## Dokumentacja API; oczekiwane odpowiedzi
 
