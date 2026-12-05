@@ -13,16 +13,16 @@
             <button class="logout-button" id="logout">Wyloguj</button>
         </div>
         <div class="menu">
-            <p class="p_nav"></p>
+            <p class="p_nav" id="hist_zmian">Historia zmian</p>
         </div>
         <div class="menu">
-            <p class="p_nav">Wyszukaj użytkownika</p>
+            <p class="p_nav" id="hist_log">Historia logowań</p>
         </div>
         <div class="menu">
-            <p class="p_nav">Widoki</p>
+            <p class="p_nav">Archiwum(ToDo)</p>
         </div>
         <div class="menu">
-            <p class="p_nav">Menu narzędzi</p>
+            <p class="p_nav">  </p>
         </div>
         <div class="menu">
             <img src="./logo.png" alt="Logo usługi" class="logo_img">
@@ -31,7 +31,7 @@
 
     <div class="background">
         <div class="main" id="main">
-            <h1>Historia logowań:</h1>
+            <h1 id="display_descr">Historia logowań:</h1>
             <div id="tabela", class="tabela"></div>
             <div id="menu_modyfikacji" class="menu_modyfikacji">
                 <input type="text" list="lista_wyboru_id" name="input_id_wpisu" id="input_id_wpisu" placeholder="Wybierz ID wpisu">

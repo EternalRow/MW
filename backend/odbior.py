@@ -3,7 +3,7 @@ from fastapi.responses import RedirectResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from walidacja import walidacja
 from sesja import gen_sesje, usun_sesje, pobierz_uzytkownika
-from data import dane_klienta, dane_admina
+from data import dane_klienta, dane_admina, dane_historia
 from logi import zapis_log, dopisz_udane, usun_wpis_log, zmien_status
 
 app = FastAPI(root_path="/api")
@@ -58,7 +58,7 @@ def klient_session(session_id: str = Cookie(None)):
             return JSONResponse(content=dane, status_code=500)
     return JSONResponse(content=dane, status_code=200)
 
-@app.get("/admin")
+@app.get("/admin/logi")
 def admin():
     dane = dane_admina()
     if "error" in dane:
@@ -68,21 +68,32 @@ def admin():
             return JSONResponse(content=dane, status_code=500)
     return JSONResponse(content=dane_admina(), status_code=200)
 
+@app.get("/admin/historia")
+def admin():
+    dane = dane_historia()
+    if "error" in dane:
+        if dane["error"] == "Brak danych":
+            return JSONResponse(content=dane, status_code=404) 
+        else:
+            return JSONResponse(content=dane, status_code=500)
+    return JSONResponse(content=dane_historia(), status_code=200)
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
 
-@app.delete("/admin/{id_wpisu}")
-def delete_log_by_id(id_wpisu: int):
-    if usun_wpis_log(id_wpisu):
+@app.delete("/admin/{id_admina}/{id_wpisu}")
+def delete_log_by_id(id_admina, id_wpisu: int):
+    if usun_wpis_log(id_admina, id_wpisu):
         return JSONResponse(content={"deleted": True}, status_code=200)
     else:
         return JSONResponse(content={"deleted": False}, status_code=500)
 
 
-@app.post("/admin/{id_wpisu}")
-def modify_log_status(id_wpisu: int):
-    if zmien_status(id_wpisu):
+@app.post("/admin/{id_admina}/{id_wpisu}")
+def modify_log_status(id_admina, id_wpisu: int):
+    if zmien_status(id_admina, id_wpisu):
         return JSONResponse(content={"modified":True}, status_code=200)
     else:
         return JSONResponse(content={"modified":False}, status_code=500)

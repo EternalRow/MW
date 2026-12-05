@@ -74,7 +74,7 @@ h3{
     margin: 0;
 }
 
-button{
+button:not([id="historia"]){
     background-color: rgb(91, 214, 117);
     border: 2px solid rgb(225, 224, 224);
     border-radius: 5px;
@@ -85,11 +85,10 @@ button{
     margin-top: 10px;
 }
 
-button:hover{
+button:hover:not([id="historia"]){
     background-color: rgb(117, 232, 142);
     cursor: pointer;
 }
-
 
 h1{
     margin-left: 30px;

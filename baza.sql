@@ -28,6 +28,29 @@ CREATE TABLE logi (
   type int
 );
 
+CREATE TABLE historia(
+  id int PRIMARY KEY,
+  id_logu int,  /*bez klucza obcego, bo uniemozliwia to usuniecie wpisu z tabeli logi*/
+  method varchar(10),
+  executed_by int,
+  execute_time DATETIME,
+  CONSTRAINT fk3
+  FOREIGN KEY (executed_by)
+  REFERENCES dane(id)
+);
+
+CREATE TABLE archwium_log(
+  id int PRIMARY KEY,
+  email_input varchar(255),
+  pass_input varchar(255),
+  log_in boolean,
+  log_time DATETIME,
+  ip varchar(16),
+  type int,
+  archive_time DATETIME
+);
+
+
 INSERT INTO dane (id, first_name, last_name, email, password, balance, ip, admin, locked) VALUES
 (1, 'Arjun', 'Martinez', 'arjun.martinez73@yahoo.com', 'amartinez744', 871.08, '123.239.93.253', 1, 0),
 (2, 'Mei', 'Tanaka', 'mei.tanaka90@outlook.com', 'mtanaka647', 547.42, '78.12.158.6', 0, 0),

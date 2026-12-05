@@ -125,8 +125,10 @@ def sprawdz_wstrzykiwanie(tekst):
     return False
      
 
-def usun_wpis_log(id_wpisu: int):
+def usun_wpis_log(id_admina:int, id_wpisu: int):
     try:
+        czas = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
         mydb = mysql.connector.connect(
         host="database",
         user="root",
@@ -149,14 +151,19 @@ def usun_wpis_log(id_wpisu: int):
         cursor.close()
         mydb.commit()
         mydb.close()
+
+        zapisz_w_historii("DELETE", czas, id_wpisu, id_admina)
+
         return True
 
     except Exception as e:
         print(f"Błąd bazy: {e}")
         return False
 
-def zmien_status(id_wpisu: int):
+def zmien_status(id_admina:int, id_wpisu: int):
     try:
+        czas = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
         mydb = mysql.connector.connect(
         host="database",
         user="root",
@@ -180,8 +187,45 @@ def zmien_status(id_wpisu: int):
         cursor.close()
         mydb.commit()
         mydb.close()
+
+        print(czas)
+        print(id_wpisu)
+        print(id_admina)
+        zapisz_w_historii("POST", czas, id_wpisu, id_admina)
+
         return True
 
     except Exception as e:
         print(f"Błąd bazy: {e}")
+        return False
+
+def zapisz_w_historii(metoda: str, czas: str, log_id: int, executed_by: int):
+    try:
+        mydb = mysql.connector.connect(
+        host="database",
+        user="root",
+        password=os.environ["MYSQL_ROOT_PASSWORD"],
+        database=os.environ["MYSQL_DATABASE"]
+        )
+
+        cursor = mydb.cursor()
+
+        query = "SELECT MAX(id) FROM historia;"
+        cursor.execute(query)
+        wyn = cursor.fetchone()
+        if wyn[0]==None:
+            id = 1
+        else:
+            id = wyn[0]+1
+
+        query = "INSERT INTO historia VALUES (%s, %s, %s, %s, %s);"
+        cursor.execute(query, (id, log_id, metoda, executed_by, czas))
+
+        cursor.close()
+        mydb.commit()
+        mydb.close()
+        return True
+
+    except Exception as e:
+        print(f"Błąd bazy przy zapisie: {e}")
         return False
