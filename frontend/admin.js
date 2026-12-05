@@ -39,7 +39,7 @@ fetch(`${API_URL}admin/logi`)
         for (let i=0;i<data.length;i++){
             opcje += `<option value=${data[i].id}>${data[i].id}</option>`;
         }
-        lista.innerHTML += opcje;
+        lista.innerHTML = opcje;
     });
 
 document.getElementById('button_usun').addEventListener('click', async function() {
@@ -138,13 +138,6 @@ document.getElementById('hist_log').addEventListener('click', async function() {
         }
         table += '</table>';
         blok.innerHTML += table;
-
-        lista = document.getElementById("lista_wyboru_id");
-        let opcje="";
-        for (let i=0;i<data.length;i++){
-            opcje += `<option value=${data[i].id}>${data[i].id}</option>`;
-        }
-        lista.innerHTML += opcje;
     });
 });
 
