@@ -13,6 +13,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+    networks:
+      - app-network
 
   frontend:
     build: ./frontend
@@ -20,7 +22,9 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-  
+    networks:
+      - app-network
+
   database:
     container_name: database
     image: mysql:9.7.4
@@ -35,7 +39,12 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+    networks:
+      - app-network
 
+networks:
+  app-network:
+    driver: bridge
   
 volumes:
   dbdata:
