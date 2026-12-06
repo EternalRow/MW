@@ -7,6 +7,7 @@ TOdo:
     uruchamiane jedną komendą opisaną w README
 - README opis testów
 - rozbudowanie cache
+- trzeba jeszcze raz opisać curl w readme bo zmienily sie niektore adresy
 - inne moduły bonusowe!!!; propozycje:
     -- prometheus+grafana (opcja 3)
     -- skalowanie  (opcja 5)

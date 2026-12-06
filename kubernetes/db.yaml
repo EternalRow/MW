@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: database
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: database
+  template:
+    metadata:
+      labels:
+        app: database
+    spec:
+      containers:
+        - name: database
+          image: mysql:9.7.4
+          env:
+            - name: MYSQL_DATABASE
+              valueFrom:
+                secretKeyRef: { name: mw-projekt, key: DB_DATABASE }
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: mw-projekt, key: DB_PASSWORD }
+          ports:
+            - containerPort: 3306
+          volumeMounts:
+            - name: dbdata
+              mountPath: /var/lib/mysql
+            - name: db-baza
+              mountPath: /docker-entrypoint-initdb.d/baza.sql
+              subPath: baza.sql
+      volumes:
+        - name: dbdata
+          emptyDir: {}
+        - name: db-baza
+          configMap:
+            name: db-baza
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: database 
+spec:
+  selector:
+    app: database
+  ports:
+    - port: 3306

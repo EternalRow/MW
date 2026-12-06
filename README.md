@@ -10,6 +10,24 @@ docker compose up -d
 Uruchomienie razem z Prometheusem i Grafaną:
 docker compose --profile monitoring up -d
 
+# Uruchomienie przez Kubernetes
+
+Przed uruchomieniem należy włączyć w Docker Desktop opcję Enable Kubernetes i ustawić cluster provisioning method na Kubeadm. Pamiętać o skopiowaniu .env.example do .env tak jak w przypadku uruchomienia przez Dockera.
+
+Komenda do uruchomienia z katalogu głównego:
+
+kubectl apply -f kubernetes/
+
+Sprawdzenie statusu uruchomienia (CTRL+C by wyjść):
+
+kubectl get pods -w
+
+Następnie aby wyłączyć usługę:
+
+kubectl delete -f kubernetes/
+
+Po wyłączeniu można usunąć klaster w Docker Desktop.
+
 # Struktura projektu
 
 3 kontenery główne:
