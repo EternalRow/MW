@@ -1,12 +1,15 @@
 from fastapi import FastAPI, Form, Cookie
-from fastapi.responses import RedirectResponse, JSONResponse
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse, JSONResponse, Response
 from walidacja import walidacja
 from sesja import gen_sesje, usun_sesje, pobierz_uzytkownika
 from data import dane_klienta, dane_admina, dane_historia
 from logi import zapis_log, dopisz_udane, usun_wpis_log, zmien_status
+from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
+
 
 app = FastAPI(root_path="/api")
+
+LICZNIK = Counter("login_attemps", "Licznik prób logowań do systemu", ["udane"])
 
 
 @app.post('/sesja')
@@ -16,6 +19,7 @@ def pobierz_dane(username: str = Form(...), password: str = Form(...)):
     if access > 0:
         if log_id != 0:
             dopisz_udane(log_id)
+            LICZNIK.labels(udane="true").inc()
         if access == 2:
             res =RedirectResponse(url='http://localhost:8080/admin.html', status_code=303)
             res.set_cookie(key="session_id", value=gen_sesje(username), httponly=True)
@@ -23,6 +27,9 @@ def pobierz_dane(username: str = Form(...), password: str = Form(...)):
         res=RedirectResponse(url='http://localhost:8080/klient.html', status_code=303)
         res.set_cookie(key="session_id", value=gen_sesje(username), httponly=True)
         return res
+    
+    LICZNIK.labels(udane="false").inc()
+
     return RedirectResponse(url='http://localhost:8080?error=1', status_code=303)
 
 @app.get('/sesja')
@@ -97,3 +104,7 @@ def modify_log_status(id_admina, id_wpisu: int):
         return JSONResponse(content={"modified":True}, status_code=200)
     else:
         return JSONResponse(content={"modified":False}, status_code=500)
+
+@app.get('/metrics')
+def metrics():
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
