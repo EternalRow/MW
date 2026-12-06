@@ -20,7 +20,6 @@ docker compose --profile monitoring up -d
 Dodatkowo kontenery z profilu monitoring:
 - prometheus -> port publiczny 9090
 - grafana -> port publiczny 3000
-- cadvisor -> komunikacja przez sieć wewnętrzną ///to chyba bedzie do usuniecia po dodaniu /metrics
 
 W projekcie istnieje też sieć wewnętrzna o nazwie app-network.
 
