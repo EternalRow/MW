@@ -76,7 +76,7 @@ def admin():
     return JSONResponse(content=dane_admina(), status_code=200)
 
 @app.get("/admin/historia")
-def admin():
+def admin_historia():
     dane = dane_historia()
     if "error" in dane:
         if dane["error"] == "Brak danych":

@@ -1,5 +1,4 @@
 TOdo:
-- hash haseł
 - testy
     testy automatyczne endpointów backendu (np. pytest)
     co najmniej jeden test na każdy wymagany endpoint, w tym każdy przypadek  błędu
@@ -40,3 +39,4 @@ WYMAGANIA DOT BACKENDU po M1:
 - format wymiany danych: JSON, udokumentowany w README
 - jawnie zdefiniowana siec w compose
 - widok historii zmian w frontendzie
+- hash haseł

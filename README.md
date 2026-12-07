@@ -41,6 +41,8 @@ Dodatkowo kontenery z profilu monitoring:
 
 W projekcie istnieje też sieć wewnętrzna o nazwie app-network.
 
+# algorytm hashowania - sha-256
+
 ## Dokumentacja API; oczekiwane odpowiedzi
 
 ### Dodanie aktywnej sesji
