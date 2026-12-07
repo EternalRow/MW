@@ -13,6 +13,7 @@ fetch(`${API_URL}klient`, {
     .then(response => response.json())
     .then(data => {
         document.querySelector('h3').textContent = `Witaj, ${data.imie} ${data.nazwisko}`;
+        globalThis.idAdmin = data.id;
     });
 
 fetch(`${API_URL}admin/logi`)
@@ -48,19 +49,11 @@ document.getElementById('button_usun').addEventListener('click', async function(
         alert("Musisz podać ID wpisu do usunięcia.")
         return;
     }
-
-    fetch(`${API_URL}klient`, {
-        credentials: 'include'
-    })
-        .then(response => response.json())
-        .then(data => {
-            globalThis.idAdmin = data.id;
-        });
     
-        fetch(`${API_URL}admin/${encodeURIComponent(idAdmin)}/${encodeURIComponent(idWpisu)}`, {
-                method: 'DELETE',
-                credentials: 'include'
-            })
+    fetch(`${API_URL}admin/${encodeURIComponent(idAdmin)}/${encodeURIComponent(idWpisu)}`, {
+            method: 'DELETE',
+            credentials: 'include'
+        })
     window.location.reload();
 
 });
@@ -72,18 +65,10 @@ document.getElementById('button_zmien_typ').addEventListener('click', async func
         return;
     }
 
-    fetch(`${API_URL}klient`, {
-        credentials: 'include'
-    })
-        .then(response => response.json())
-        .then(data => {
-            globalThis.idAdmin = data.id;
-        });
-
-        fetch(`${API_URL}admin/${encodeURIComponent(idAdmin)}/${encodeURIComponent(idWpisu)}`, {
-                method: 'POST',
-                credentials: 'include'
-            })
+    fetch(`${API_URL}admin/${encodeURIComponent(idAdmin)}/${encodeURIComponent(idWpisu)}`, {
+            method: 'POST',
+            credentials: 'include'
+        })
 
     window.location.reload();
 
