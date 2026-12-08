@@ -68,10 +68,11 @@ def usun_sesje(session_id):
         cursor = mydb.cursor()
         query = "DELETE FROM sesje WHERE id=%s;"
         cursor.execute(query, (session_id,))
+        usuniete = cursor.rowcount
         cursor.close()
         mydb.commit()
         mydb.close()
-        return True
+        return usuniete > 0
     except Exception as e:
         print(f"Błąd bazy: {e}")
         return False

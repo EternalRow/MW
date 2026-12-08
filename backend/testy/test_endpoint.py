@@ -42,10 +42,10 @@ def test_delete_session_valid(client):
     assert response.status_code == 200
     assert response.json() == True
 
-#def test_delete_session_invalid(client):
-    #response = client.delete("/api/sesja", cookies={"session_id": "invalid"})
-    #assert response.status_code == 404
-    #assert response.json() == False
+def test_delete_session_invalid(client):
+    response = client.delete("/api/sesja", cookies={"session_id": "invalid"})
+    assert response.status_code == 404
+    assert response.json() == False
 
 def test_get_klient_data_valid(client):
     response = client.post("/api/sesja", data={"username": "mei.tanaka90@outlook.com", "password": "61722c144609ad958d44df764617a12c783544c9fc0f02d1e14715b7eca4a60a"})
