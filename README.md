@@ -141,7 +141,9 @@ możliwe odpowiedzi:
 
 ## Uruchomienie testów
 
-*todo
+uruchomienie testów jest możliwe po pobraniu przez backend pytest i httpx2.
+komenda;
+docker compose exec backend pytest
 
 ---
 ## Legenda wartości type
