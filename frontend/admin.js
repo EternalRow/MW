@@ -27,9 +27,9 @@ fetch(`${API_URL}admin/logi`)
             if (data[i].log_in==0){zalogowano = "NIE";}else{zalogowano = "TAK";}
 
             if (Number(data[i].type) > 0){
-                table += `<tr style="color: red;"><td>${data[i].id}</td><td>${data[i].email_input}</td><td>${data[i].pass_input}</td><td>${zalogowano}</td><td>${data[i].log_time}</td><td>${data[i].ip}</td><td>${data[i].type}</td></tr>`;
+                table += `<tr style="color: red;"><td>${data[i].id}</td><td>${data[i].email_input}</td><td>${data[i].pass_input.slice(0,6)}</td><td>${zalogowano}</td><td>${data[i].log_time}</td><td>${data[i].ip}</td><td>${data[i].type}</td></tr>`;
             }else{
-                table += `<tr><td>${data[i].id}</td><td>${data[i].email_input}</td><td>${data[i].pass_input}</td><td>${zalogowano}</td><td>${data[i].log_time}</td><td>${data[i].ip}</td><td>${data[i].type}</td></tr>`;
+                table += `<tr><td>${data[i].id}</td><td>${data[i].email_input}</td><td>${data[i].pass_input.slice(0,6)}</td><td>${zalogowano}</td><td>${data[i].log_time}</td><td>${data[i].ip}</td><td>${data[i].type}</td></tr>`;
             }
         }
         table += '</table>';
@@ -116,9 +116,9 @@ document.getElementById('hist_log').addEventListener('click', async function() {
             if (data[i].log_in==0){zalogowano = "NIE";}else{zalogowano = "TAK";}
 
             if (Number(data[i].type) > 0){
-                table += `<tr style="color: red;"><td>${data[i].id}</td><td>${data[i].email_input}</td><td>${data[i].pass_input}</td><td>${zalogowano}</td><td>${data[i].log_time}</td><td>${data[i].ip}</td><td>${data[i].type}</td></tr>`;
+                table += `<tr style="color: red;"><td>${data[i].id}</td><td>${data[i].email_input}</td><td>${data[i].pass_input.slice(0,6)}</td><td>${zalogowano}</td><td>${data[i].log_time}</td><td>${data[i].ip}</td><td>${data[i].type}</td></tr>`;
             }else{
-                table += `<tr><td>${data[i].id}</td><td>${data[i].email_input}</td><td>${data[i].pass_input}</td><td>${zalogowano}</td><td>${data[i].log_time}</td><td>${data[i].ip}</td><td>${data[i].type}</td></tr>`;
+                table += `<tr><td>${data[i].id}</td><td>${data[i].email_input}</td><td>${data[i].pass_input.slice(0,6)}</td><td>${zalogowano}</td><td>${data[i].log_time}</td><td>${data[i].ip}</td><td>${data[i].type}</td></tr>`;
             }
         }
         table += '</table>';
