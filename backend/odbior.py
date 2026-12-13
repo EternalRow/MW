@@ -10,6 +10,7 @@ from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
 app = FastAPI(root_path="/api")
 
 LICZNIK = Counter("login_attemps", "Licznik prób logowań do systemu", ["udane"])
+LICZNIK_HEALTH = Counter("healtcheck_number", "Licznik wywołań healthcheck w systemie")
 
 
 @app.post('/sesja')
@@ -87,6 +88,7 @@ def admin_historia():
 
 @app.get("/health")
 def health():
+    LICZNIK_HEALTH.inc()
     return {"status": "ok"}
 
 @app.delete("/admin/{id_admina}/{id_wpisu}")

@@ -10,9 +10,20 @@ docker compose up -d
 Uruchomienie razem z Prometheusem i Grafaną:
 docker compose --profile monitoring up -d
 
+Uruchomienie razem ze skalowaniem (3 kopie backendu):
+
+docker compose --profile monitoring up -d --scale backend=3
+
 # Uruchomienie przez Kubernetes
+### Wersja: v1.36.1
 
 Przed uruchomieniem należy włączyć w Docker Desktop opcję Enable Kubernetes i ustawić cluster provisioning method na Kubeadm. Pamiętać o skopiowaniu .env.example do .env tak jak w przypadku uruchomienia przez Dockera.
+
+Przed uruchomieniem; z katalogu głównego:
+
+kubectl create secret generic mw-projekt --from-env-file=.env
+
+kubectl create configmap db-baza --from-file=baza.sql
 
 Komenda do uruchomienia z katalogu głównego:
 
@@ -33,7 +44,7 @@ Po wyłączeniu można usunąć klaster w Docker Desktop.
 3 kontenery główne:
 - frontend -> port publiczny 8080
 - backend -> komunikacja z frontendem
-- database -> komunikacja z bazą
+- database -> komunikacja z backendem
 
 Dodatkowo kontenery z profilu monitoring:
 - prometheus -> port publiczny 9090
@@ -144,6 +155,12 @@ możliwe odpowiedzi:
 uruchomienie testów jest możliwe po pobraniu przez backend pytest i httpx2.
 komenda;
 docker compose exec backend pytest
+
+## Test obciążeniowy
+
+Należy uruchomić kilka kopii backendu. Wtedy wpisać poniższą komendę (Powershell) i obserwować wzrost licznika nieudanych logowań w Grafanie.
+
+1..300 | % {curl.exe -X POST -d "username=123&password=123" http://localhost:8080/api/sesja}
 
 ---
 ## Legenda wartości type
