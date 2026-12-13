@@ -44,18 +44,19 @@ def pobierz_uzytkownika(session_id):
         database=os.environ["MYSQL_DATABASE"]
         )
         cursor = mydb.cursor()
-        query = "SELECT user_id FROM sesje WHERE id LIKE %s;"
+        query = "SELECT user_id, admin FROM sesje WHERE id LIKE %s;"
         cursor.execute(query, (session_id,))
         wynik = cursor.fetchone()
         print(f"Wynik zapytania: {wynik}", flush=True)
         cursor.close()
         mydb.close()
         if wynik:
-            return wynik[0]
+            return wynik[0], wynik[1]
         return False
     except Exception as e:
         print(f"Błąd bazy: {e}")
         return False
+
 
 def usun_sesje(session_id):
     try:
