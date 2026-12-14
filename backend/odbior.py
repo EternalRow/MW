@@ -5,7 +5,7 @@ from sesja import gen_sesje, usun_sesje, pobierz_uzytkownika
 from data import dane_klienta, dane_admina, dane_historia
 from logi import zapis_log, dopisz_udane, usun_wpis_log, zmien_status
 from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
-
+import datetime
 
 app = FastAPI(root_path="/api")
 
@@ -22,11 +22,11 @@ def pobierz_dane(username: str = Form(...), password: str = Form(...)):
             dopisz_udane(log_id)
             LICZNIK.labels(udane="true").inc()
         if access == 2:
-            res =RedirectResponse(url='http://localhost:8080/admin.html', status_code=303, expires=300)
-            res.set_cookie(key="session_id", value=gen_sesje(username), httponly=True)
+            res =RedirectResponse(url='http://localhost:8080/admin.html', status_code=303)
+            res.set_cookie(key="session_id", value=gen_sesje(username), httponly=True, expires=300)
             return res
-        res=RedirectResponse(url='http://localhost:8080/klient.html', status_code=303, expires=300)
-        res.set_cookie(key="session_id", value=gen_sesje(username), httponly=True)
+        res=RedirectResponse(url='http://localhost:8080/klient.html', status_code=303)
+        res.set_cookie(key="session_id", value=gen_sesje(username), httponly=True, expires=300)
         return res
     
     LICZNIK.labels(udane="false").inc()
@@ -37,8 +37,7 @@ def pobierz_dane(username: str = Form(...), password: str = Form(...)):
 def logout(session_id: str = Cookie(None)):
     if session_id == None:
         return JSONResponse(content=False, status_code=404)
-    user_id=pobierz_uzytkownika(session_id)
-    
+    user_id, _, _=pobierz_uzytkownika(session_id)
     print(user_id)
     if user_id:
         return JSONResponse(content=True, status_code=200)
@@ -54,9 +53,10 @@ def logout_delete(session_id: str = Cookie(None)):
 
 @app.get("/klient")
 def klient_session(session_id: str = Cookie(None)):
-    print(session_id)
-    user_id, _ = pobierz_uzytkownika(session_id)
-    print(user_id)
+    user_id, _, exp = pobierz_uzytkownika(session_id)
+    if exp < datetime.datetime.now(): 
+        usun_sesje(session_id)
+        return JSONResponse(content="session expired", status_code=440)
     dane = dane_klienta(user_id)
     if "error" in dane:
         if dane["error"] == "Brak danych":
@@ -67,8 +67,11 @@ def klient_session(session_id: str = Cookie(None)):
 
 @app.get("/admin/logi")
 def admin(session_id: str = Cookie(None)):
-    _, priv = pobierz_uzytkownika(session_id)
-    if not priv: JSONResponse(content="bad privlige", status_code=401)
+    _, priv, exp = pobierz_uzytkownika(session_id)
+    if exp < datetime.datetime.now(): 
+        usun_sesje(session_id)
+        return JSONResponse(content="session expired", status_code=440)
+    if not priv: return JSONResponse(content="bad privlige", status_code=401)
     dane = dane_admina()
     if "error" in dane:
         if dane["error"] == "Brak danych":
@@ -79,7 +82,10 @@ def admin(session_id: str = Cookie(None)):
 
 @app.get("/admin/historia")
 def admin_historia(session_id: str = Cookie(None)):
-    _, priv = pobierz_uzytkownika(session_id)
+    _, priv, exp = pobierz_uzytkownika(session_id)
+    if exp < datetime.datetime.now(): 
+        usun_sesje(session_id)
+        return JSONResponse(content="session expired", status_code=440)
     if not priv: JSONResponse(content="bad privlige", status_code=401)
     dane = dane_historia()
     if "error" in dane:
@@ -96,7 +102,12 @@ def health():
     return {"status": "ok"}
 
 @app.delete("/admin/{id_admina}/{id_wpisu}")
-def delete_log_by_id(id_admina, id_wpisu: int):
+def delete_log_by_id(id_admina, id_wpisu: int, session_id: str = Cookie(None)):
+    _, priv, exp = pobierz_uzytkownika(session_id)
+    if exp < datetime.datetime.now(): 
+        usun_sesje(session_id)
+        return JSONResponse(content="session expired", status_code=440)
+    if not priv: JSONResponse(content="bad privlige", status_code=401)
     if usun_wpis_log(id_admina, id_wpisu):
         return JSONResponse(content={"deleted": True}, status_code=200)
     else:
@@ -104,7 +115,12 @@ def delete_log_by_id(id_admina, id_wpisu: int):
 
 
 @app.post("/admin/{id_admina}/{id_wpisu}")
-def modify_log_status(id_admina, id_wpisu: int):
+def modify_log_status(id_admina, id_wpisu: int, session_id: str = Cookie(None)):
+    _, priv, exp = pobierz_uzytkownika(session_id)
+    if exp < datetime.datetime.now(): 
+        usun_sesje(session_id)
+        return JSONResponse(content="session expired", status_code=440)
+    if not priv: JSONResponse(content="bad privlige", status_code=401)
     if zmien_status(id_admina, id_wpisu):
         return JSONResponse(content={"modified":True}, status_code=200)
     else:

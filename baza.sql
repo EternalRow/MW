@@ -13,6 +13,7 @@ CREATE TABLE dane (
 CREATE TABLE sesje (
     id varchar(64) PRIMARY KEY,
     user_id int,
+    admin boolean,
     expires datetime,
     CONSTRAINT fk
     FOREIGN KEY (user_id)
