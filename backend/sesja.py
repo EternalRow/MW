@@ -20,11 +20,13 @@ def gen_sesje(user):
             cursor.execute(query, (session_num,))
             wynik = cursor.fetchone()
 
-        print(f"Wynik zapytania: {wynik}", flush=True)
         query = "SELECT id, admin FROM dane WHERE email=%s;"
         cursor.execute(query, (user,))
         wynik = cursor.fetchone()
-        print(f"Wynik zapytania: {wynik[0]}", flush=True)
+
+        query = "DELETE FROM sesje WHERE user_id=%s;"
+        cursor.execute(query, (wynik[0],))
+
         query = "INSERT INTO sesje VALUES (%s, %s, %s, %s);"
         now=datetime.datetime.now().replace(microsecond=0)+datetime.timedelta(minutes=5)
         cursor.execute(query, (session_num, wynik[0], wynik[1], now))
@@ -53,10 +55,10 @@ def pobierz_uzytkownika(session_id):
         mydb.close()
         if wynik:
             return wynik[0], wynik[1], wynik[2]
-        return False, False
+        return False, False, False
     except Exception as e:
         print(f"Błąd bazy: {e}")
-        return False, False
+        return False, False, False
 
 
 def usun_sesje(session_id):
