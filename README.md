@@ -10,10 +10,6 @@ docker compose up -d
 Uruchomienie razem z Prometheusem i Grafaną:
 docker compose --profile monitoring up -d
 
-Uruchomienie razem ze skalowaniem (3 kopie backendu):
-
-docker compose --profile monitoring up -d --scale backend=3
-
 # Uruchomienie przez Kubernetes
 ### Wersja: v1.36.1
 

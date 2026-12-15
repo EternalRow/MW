@@ -1,5 +1,6 @@
 services:
   backend:
+    scale: 3
     build: ./backend
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
